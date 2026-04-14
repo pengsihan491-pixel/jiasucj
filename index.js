@@ -182,9 +182,12 @@ const server = http.createServer((req, res) => {
 });
 
 // 启动服务器
-const port = process.env.PORT || 3006;
+// 新浪云环境变量可能不同，需要适配
+const port = process.env.PORT || process.env.HTTP_PORT || process.env.SERVER_PORT || 3006;
 console.log(`正在启动服务器，监听端口 ${port}`);
 console.log(`环境变量 PORT: ${process.env.PORT}`);
+console.log(`环境变量 HTTP_PORT: ${process.env.HTTP_PORT}`);
+console.log(`环境变量 SERVER_PORT: ${process.env.SERVER_PORT}`);
 console.log(`当前工作目录: ${process.cwd()}`);
 
 server.on('error', (error) => {
@@ -206,8 +209,12 @@ server.on('listening', () => {
   console.log(`查询端: http://localhost:${actualPort}/query`);
 });
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`服务器已启动，监听端口 ${port}`);
+// 新浪云可能需要特定的监听地址
+const host = process.env.HOST || process.env.HTTP_HOST || '0.0.0.0';
+console.log(`服务器监听地址: ${host}`);
+
+server.listen(port, host, () => {
+  console.log(`服务器已启动，监听 ${host}:${port}`);
   console.log(`服务器启动成功，等待请求...`);
 });
 
