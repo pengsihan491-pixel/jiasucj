@@ -181,13 +181,23 @@ const port = process.env.PORT || 3006;
 
 server.on('error', (error) => {
   console.error('服务器错误:', error);
+  // 确保进程不会因为错误而退出
+  if (error.code === 'EADDRINUSE') {
+    console.error('端口已被占用，尝试使用其他端口...');
+    server.listen(0, '0.0.0.0');
+  }
 });
 
 server.on('listening', () => {
-  console.log(`服务器运行在 http://localhost:${port}`);
+  const address = server.address();
+  const actualPort = address.port;
+  console.log(`服务器运行在 http://localhost:${actualPort}`);
+  console.log(`服务器运行在 http://0.0.0.0:${actualPort}`);
 });
 
-server.listen(port, '0.0.0.0');
+server.listen(port, '0.0.0.0', () => {
+  console.log(`服务器已启动，监听端口 ${port}`);
+});
 
 // 保持进程运行
 process.on('SIGINT', () => {
@@ -196,4 +206,13 @@ process.on('SIGINT', () => {
     console.log('服务器已关闭');
     process.exit(0);
   });
+});
+
+// 防止进程因为未捕获的异常而退出
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('未处理的拒绝:', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('未捕获的异常:', error);
 });
