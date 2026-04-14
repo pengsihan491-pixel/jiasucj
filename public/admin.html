@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财经半月谈 - 课程管理系统</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>财经半月谈 - 课程管理系统</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="showStatistics()">数据统计</button>
+                <button class="btn btn-primary" onclick="showImportModal()">导入学员</button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('students')">学员管理</button>
+            <button class="tab-btn" onclick="switchTab('courses')">课程管理</button>
+        </div>
+
+        <div class="content">
+            <div id="students-tab" class="tab-content active">
+                <div class="search-bar">
+                    <input type="text" id="student-search" placeholder="搜索学员姓名或手机号" onkeyup="searchStudents()">
+                    <button class="btn btn-primary" onclick="showAddStudentModal()">添加学员</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>姓名</th>
+                                <th>手机号</th>
+                                <th>剩余场次</th>
+                                <th>总场次</th>
+                                <th>注册时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="courses-tab" class="tab-content">
+                <div class="search-bar">
+                    <select id="course-type-filter" onchange="filterCourses()">
+                        <option value="">全部类型</option>
+                        <option value="internal">内部课程</option>
+                        <option value="guest">大咖课程</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showAddCourseModal()">添加课程</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>课程名称</th>
+                                <th>类型</th>
+                                <th>讲师</th>
+                                <th>日期</th>
+                                <th>时长(分钟)</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="courses-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()"></div>
+
+    <div id="add-student-modal" class="modal">
+        <div class="modal-content">
+            <h2>添加学员</h2>
+            <form id="add-student-form" onsubmit="addStudent(event)">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="student-name" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="student-phone" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="import-student-modal" class="modal">
+        <div class="modal-content">
+            <h2>导入学员</h2>
+            <div class="form-group">
+                <label>选择Excel文件</label>
+                <input type="file" id="import-file" accept=".xlsx,.xls" onchange="handleFileSelect(event)">
+            </div>
+            <div class="import-preview" id="import-preview"></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="importStudents()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-course-modal" class="modal">
+        <div class="modal-content">
+            <h2>添加课程</h2>
+            <form id="add-course-form" onsubmit="addCourse(event)">
+                <div class="form-group">
+                    <label>课程名称</label>
+                    <input type="text" id="course-name" required>
+                </div>
+                <div class="form-group">
+                    <label>课程类型</label>
+                    <select id="course-type" required>
+                        <option value="internal">内部课程</option>
+                        <option value="guest">大咖课程</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>讲师</label>
+                    <input type="text" id="course-speaker">
+                </div>
+                <div class="form-group">
+                    <label>课程日期</label>
+                    <input type="date" id="course-date" required>
+                </div>
+                <div class="form-group">
+                    <label>时长(分钟)</label>
+                    <input type="number" id="course-duration" value="60">
+                </div>
+                <div class="form-group">
+                    <label>课程描述</label>
+                    <textarea id="course-description" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deduct-modal" class="modal">
+        <div class="modal-content">
+            <h2>扣除学员场次</h2>
+            <div class="form-group">
+                <label>选择课程</label>
+                <select id="deduct-course" required>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="deductSession()">扣除</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="statistics-modal" class="modal">
+        <div class="modal-content">
+            <h2>数据统计</h2>
+            <div class="statistics-grid">
+                <div class="stat-card">
+                    <h3>总学员数</h3>
+                    <p id="stat-total-students">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>活跃学员数</h3>
+                    <p id="stat-active-students">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>总课程数</h3>
+                    <p id="stat-total-courses">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>内部课程</h3>
+                    <p id="stat-internal-courses">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>大咖课程</h3>
+                    <p id="stat-guest-courses">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>总出勤次数</h3>
+                    <p id="stat-total-attendance">0</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
