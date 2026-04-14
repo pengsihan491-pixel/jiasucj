@@ -139,6 +139,8 @@ const server = http.createServer((req, res) => {
   // 处理静态文件请求
   let filePath;
   
+  console.log('请求路径:', req.url);
+  
   if (req.url === '/' || req.url === '/index.html') {
     filePath = path.join(process.cwd(), 'public', 'index.html');
   } else if (req.url.startsWith('/admin')) {
@@ -148,6 +150,8 @@ const server = http.createServer((req, res) => {
   } else {
     filePath = path.join(process.cwd(), 'public', req.url);
   }
+  
+  console.log('文件路径:', filePath);
   
   const extname = String(path.extname(filePath)).toLowerCase();
   const mimeTypes = {
