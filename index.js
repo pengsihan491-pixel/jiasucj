@@ -134,6 +134,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: [] }));
     return;
+  } else if (req.url === '/health') {
+    // 健康检查端点
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', timestamp: new Date().toISOString() }));
+    return;
   }
   
   // 处理静态文件请求
@@ -178,6 +183,9 @@ const server = http.createServer((req, res) => {
 
 // 启动服务器
 const port = process.env.PORT || 3006;
+console.log(`正在启动服务器，监听端口 ${port}`);
+console.log(`环境变量 PORT: ${process.env.PORT}`);
+console.log(`当前工作目录: ${process.cwd()}`);
 
 server.on('error', (error) => {
   console.error('服务器错误:', error);
@@ -193,15 +201,27 @@ server.on('listening', () => {
   const actualPort = address.port;
   console.log(`服务器运行在 http://localhost:${actualPort}`);
   console.log(`服务器运行在 http://0.0.0.0:${actualPort}`);
+  console.log(`健康检查端点: http://localhost:${actualPort}/health`);
+  console.log(`管理端: http://localhost:${actualPort}/admin`);
+  console.log(`查询端: http://localhost:${actualPort}/query`);
 });
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`服务器已启动，监听端口 ${port}`);
+  console.log(`服务器启动成功，等待请求...`);
 });
 
 // 保持进程运行
 process.on('SIGINT', () => {
-  console.log('正在关闭服务器...');
+  console.log('收到 SIGINT 信号，正在关闭服务器...');
+  server.close(() => {
+    console.log('服务器已关闭');
+    process.exit(0);
+  });
+});
+
+process.on('SIGTERM', () => {
+  console.log('收到 SIGTERM 信号，正在关闭服务器...');
   server.close(() => {
     console.log('服务器已关闭');
     process.exit(0);
@@ -215,4 +235,8 @@ process.on('unhandledRejection', (reason, promise) => {
 
 process.on('uncaughtException', (error) => {
   console.error('未捕获的异常:', error);
+  console.error('异常堆栈:', error.stack);
 });
+
+console.log('服务器启动脚本执行完毕');
+console.log('等待服务器启动...');
